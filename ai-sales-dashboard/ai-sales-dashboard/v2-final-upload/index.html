@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NexaPulse AI — Sales Command Center</title>
+  <meta name="description" content="An interactive AI sales command center with Ask AI chat, forecasting, anomaly detection and live simulation. Synthetic sample data." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #070b18;
+  --card: rgba(17, 24, 46, 0.72);
+  --card-solid: #101830;
+  --ink: #eef1ff;
+  --muted: #9aa6c7;
+  --violet: #7c5cff;
+  --cyan: #22d3ee;
+  --pink: #f472b6;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --border: rgba(148, 163, 255, 0.18);
+  --shadow: 0 22px 55px rgba(0, 0, 0, 0.42);
+  --radius: 20px;
+  --input-bg: rgba(255, 255, 255, 0.06);
+}
+body.light {
+  --bg: #eef1fb;
+  --card: rgba(255, 255, 255, 0.88);
+  --card-solid: #ffffff;
+  --ink: #141a33;
+  --muted: #5d688c;
+  --border: rgba(90, 100, 190, 0.2);
+  --shadow: 0 18px 45px rgba(60, 70, 160, 0.14);
+  --input-bg: #ffffff;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  min-height: 100vh;
+  transition: background .3s ease, color .3s ease;
+}
+.aurora { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.aurora span { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .5; animation: drift 16s ease-in-out infinite alternate; }
+.aurora span:nth-child(1) { width: 560px; height: 560px; background: #4330a8; top: -220px; left: -120px; }
+.aurora span:nth-child(2) { width: 480px; height: 480px; background: #0e5a74; top: 8%; right: -180px; animation-delay: -6s; }
+.aurora span:nth-child(3) { width: 420px; height: 420px; background: #7a2458; bottom: -200px; left: 34%; animation-delay: -11s; }
+body.light .aurora span { opacity: .28; }
+@keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(70px, 45px) scale(1.12); } }
+
+.topbar, .layout, footer { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding-left: 22px; padding-right: 22px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding-top: 24px; padding-bottom: 18px; flex-wrap: wrap; }
+.brand { display: flex; gap: 14px; align-items: center; }
+.brand-mark {
+  width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
+  font-size: 26px; color: white;
+  background: linear-gradient(135deg, var(--violet), var(--cyan));
+  box-shadow: 0 12px 32px rgba(124, 92, 255, .45);
+}
+.eyebrow { margin: 0; font-size: 11px; letter-spacing: .18em; font-weight: 800; color: var(--cyan); }
+h1 { margin: 2px 0 0; font-family: "Space Grotesk", Inter, sans-serif; font-size: clamp(26px, 4vw, 38px); line-height: 1.05; letter-spacing: -.02em; }
+h1 span { background: linear-gradient(90deg, var(--violet), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.top-nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.top-nav a { color: var(--muted); text-decoration: none; font-weight: 700; font-size: 14px; }
+.top-nav a:hover { color: var(--ink); }
+.top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+.btn { border: 0; cursor: pointer; border-radius: 999px; padding: 11px 18px; font-weight: 800; font-family: inherit; background: var(--ink); color: var(--bg); transition: transform .15s ease, opacity .15s ease, box-shadow .15s ease; }
+.btn:hover { transform: translateY(-1px); opacity: .94; }
+.btn-ghost { background: var(--input-bg); color: var(--ink); border: 1px solid var(--border); }
+.btn-ai { background: linear-gradient(90deg, var(--violet), #4f46e5 55%, #0891b2); color: white; box-shadow: 0 10px 28px rgba(124, 92, 255, .4); }
+.btn-small { padding: 8px 14px; font-size: 13px; }
+.btn-block { width: 100%; }
+
+.layout { display: grid; gap: 18px; padding-bottom: 28px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
+
+.hero { display: grid; grid-template-columns: 1.7fr 1fr; gap: 28px; padding: 34px; align-items: center; overflow: hidden; position: relative; }
+.hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(620px 300px at 12% 0%, rgba(124,92,255,.28), transparent 65%), radial-gradient(520px 280px at 100% 100%, rgba(34,211,238,.2), transparent 65%); pointer-events: none; }
+.hero-copy, .hero-stats { position: relative; z-index: 1; }
+.hero-badge { display: inline-flex; gap: 9px; align-items: center; margin: 0 0 16px; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--input-bg); font-size: 12.5px; font-weight: 800; letter-spacing: .04em; }
+.pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(52,211,153,.55); animation: pulse 1.8s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+.hero h2 { font-family: "Space Grotesk", Inter, sans-serif; font-size: clamp(32px, 4.8vw, 54px); line-height: 1.06; letter-spacing: -.03em; margin: 0 0 16px; }
+.hero h2 em { font-style: normal; background: linear-gradient(90deg, var(--violet), var(--pink), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p { color: var(--muted); line-height: 1.68; margin: 0; max-width: 68ch; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+.hero-stats { display: grid; gap: 12px; }
+.hero-stats div { background: var(--input-bg); border: 1px solid var(--border); border-radius: 16px; padding: 17px 19px; }
+.hero-stats span { display: block; font-family: "Space Grotesk", Inter, sans-serif; font-size: 32px; font-weight: 700; letter-spacing: -.03em; }
+.hero-stats small { color: var(--muted); font-weight: 600; }
+
+.filters { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 14px; padding: 18px; align-items: end; }
+.filters label { display: grid; gap: 7px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+select, input[type="search"], input[type="text"] { width: 100%; padding: 12px 13px; border-radius: 13px; border: 1px solid var(--border); background: var(--input-bg); font: inherit; font-weight: 600; color: var(--ink); }
+select option { color: #141a33; }
+.filter-note { margin: -6px 4px 0; color: var(--cyan); font-weight: 700; font-size: 13.5px; }
+
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.kpi { padding: 20px; min-height: 134px; position: relative; overflow: hidden; }
+.kpi::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--violet), var(--cyan)); opacity: .85; }
+.kpi p { margin: 0 0 10px; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.kpi h3 { margin: 0 0 8px; font-family: "Space Grotesk", Inter, sans-serif; font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -.04em; }
+.kpi small { color: var(--muted); font-weight: 600; line-height: 1.45; display: block; }
+.kpi.accent { background: linear-gradient(150deg, #3b2a8f, #155e75); color: white; }
+.kpi.accent p, .kpi.accent small { color: #c9d4ff; }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.grid-wide { grid-template-columns: 2fr 1fr; }
+.panel { padding: 22px; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; margin-bottom: 16px; }
+.panel-head h3, .workflow h3 { margin: 0 0 5px; font-size: 19px; letter-spacing: -.02em; }
+.panel-head p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.tag { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 7px 10px; border-radius: 999px; background: rgba(124,92,255,.18); color: #b7a6ff; border: 1px solid var(--border); }
+body.light .tag { color: #4f46e5; }
+.tag.gold { background: linear-gradient(90deg, var(--violet), #0891b2); color: white; }
+.chart-box { position: relative; height: 300px; }
+.chart-box.tall { height: 365px; }
+canvas { cursor: pointer; }
+
+.insights ul { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 12px; }
+.insights li { background: var(--input-bg); border: 1px solid var(--border); border-left: 4px solid var(--violet); border-radius: 14px; padding: 13px 15px; line-height: 1.55; font-size: 14.5px; }
+.insights strong { color: var(--cyan); }
+body.light .insights strong { color: #4f46e5; }
+
+.alerts { display: grid; gap: 11px; margin-bottom: 18px; }
+.alert { border: 1px solid var(--border); background: var(--input-bg); border-radius: 14px; padding: 13px 15px; line-height: 1.55; font-size: 14px; }
+.alert b { display: block; margin-bottom: 3px; }
+.alert.good b { color: var(--green); }
+.alert.warn b { color: var(--amber); }
+.alert.info b { color: var(--cyan); }
+.target-box { border-top: 1px dashed var(--border); padding-top: 16px; }
+.target-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 13.5px; margin-bottom: 10px; }
+.target-track { height: 14px; border-radius: 999px; background: var(--input-bg); border: 1px solid var(--border); overflow: hidden; }
+.target-bar { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--violet), var(--cyan), var(--green)); transition: width .8s ease; }
+.target-box small { display: block; margin-top: 9px; color: var(--muted); line-height: 1.5; }
+
+.live-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; min-height: 180px; align-content: start; }
+.live-feed li { display: flex; justify-content: space-between; gap: 12px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 13px; padding: 11px 13px; font-size: 13.5px; animation: slideIn .35s ease; }
+.live-feed li span { color: var(--muted); }
+.live-feed li strong { white-space: nowrap; }
+.live-empty { color: var(--muted); line-height: 1.55; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.fineprint { color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+.heatmap { display: grid; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.heat-row { display: grid; grid-template-columns: 150px repeat(7, minmax(64px, 1fr)); gap: 6px; align-items: stretch; min-width: 640px; }
+.heat-cell { border-radius: 10px; padding: 11px 8px; text-align: center; font-size: 12.5px; font-weight: 800; color: white; }
+.heat-label { display: flex; align-items: center; font-weight: 800; font-size: 13px; color: var(--muted); }
+.heat-head { text-align: center; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 4px; }
+
+.funnel { display: grid; gap: 14px; margin-top: 8px; }
+.funnel-row { display: grid; grid-template-columns: 104px 1fr 76px; gap: 10px; align-items: center; font-size: 13.5px; font-weight: 700; }
+.funnel-track { height: 22px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.funnel-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--violet), var(--cyan)); }
+.funnel-bar.green { background: linear-gradient(90deg, #059669, var(--green)); }
+.funnel-bar.rose { background: linear-gradient(90deg, #db2777, var(--pink)); }
+
+.explorer-tools { display: flex; gap: 10px; align-items: center; }
+.explorer-tools input { width: 220px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th, td { padding: 13px 12px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; cursor: pointer; user-select: none; }
+th:hover { color: var(--ink); }
+tbody tr:hover { background: rgba(124, 92, 255, .1); }
+.share-pill { background: rgba(124,92,255,.2); color: #c4b5fd; font-weight: 800; border-radius: 999px; padding: 4px 9px; }
+body.light .share-pill { color: #4f46e5; }
+
+.workflow { padding: 26px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0; }
+.steps div { background: var(--input-bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+.steps span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--violet), var(--cyan)); color: white; font-weight: 800; margin-bottom: 12px; }
+.steps h4 { margin: 0 0 7px; }
+.steps p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
+
+footer { padding-top: 4px; padding-bottom: 96px; color: var(--muted); font-size: 13px; text-align: center; }
+
+/* Ask AI */
+.ask-fab {
+  position: fixed; right: 22px; bottom: 22px; z-index: 40; border: 0; cursor: pointer;
+  padding: 15px 22px; border-radius: 999px; font: inherit; font-weight: 800; color: white;
+  background: linear-gradient(90deg, var(--violet), #4f46e5 55%, #0891b2);
+  box-shadow: 0 18px 42px rgba(124, 92, 255, .5);
+}
+.ask-fab:hover { transform: translateY(-2px); }
+.ask-overlay { position: fixed; inset: 0; background: rgba(3, 6, 18, .55); backdrop-filter: blur(3px); z-index: 50; }
+.ask-panel {
+  position: fixed; top: 0; right: 0; height: 100dvh; width: min(440px, 94vw); z-index: 60;
+  display: flex; flex-direction: column; gap: 14px; padding: 22px;
+  background: var(--card-solid); border-left: 1px solid var(--border); box-shadow: -24px 0 60px rgba(0,0,0,.45);
+  transform: translateX(105%); transition: transform .32s ease;
+}
+.ask-panel.open { transform: none; }
+.ask-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+.ask-head h3 { margin: 0 0 4px; font-family: "Space Grotesk", Inter, sans-serif; font-size: 24px; }
+.ask-head p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.icon-btn { border: 1px solid var(--border); background: var(--input-bg); color: var(--ink); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-weight: 800; flex: none; }
+.ask-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ask-chips button { border: 1px solid var(--border); background: var(--input-bg); color: var(--ink); border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ask-chips button:hover { border-color: var(--violet); }
+.ask-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px; }
+.msg { max-width: 92%; padding: 13px 15px; border-radius: 17px; line-height: 1.6; font-size: 14.5px; white-space: pre-wrap; word-break: break-word; }
+.msg.user { align-self: flex-end; background: linear-gradient(135deg, var(--violet), #4f46e5); color: white; border-bottom-right-radius: 5px; }
+.msg.ai { align-self: flex-start; background: var(--input-bg); border: 1px solid var(--border); border-bottom-left-radius: 5px; }
+.msg .msg-source { display: block; margin-top: 9px; font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--cyan); }
+body.light .msg .msg-source { color: #4f46e5; }
+.msg.typing { color: var(--muted); }
+.ask-form { display: flex; gap: 10px; }
+.ask-form input { flex: 1; }
+.ask-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+@media (max-width: 1080px) {
+  .kpis { grid-template-columns: repeat(3, 1fr); }
+  .grid, .grid-wide { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: 1fr; }
+  .filters { grid-template-columns: repeat(2, 1fr); }
+  .steps { grid-template-columns: repeat(2, 1fr); }
+  .top-nav { display: none; }
+}
+@media (max-width: 620px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .filters, .steps { grid-template-columns: 1fr; }
+  .hero, .panel, .workflow { padding: 20px; }
+  .chart-box, .chart-box.tall { height: 275px; }
+  .explorer-tools input { width: 150px; }
+}
+
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">◈</div>
+      <div>
+        <p class="eyebrow">AI SALES COMMAND CENTER · SAMPLE DATA</p>
+        <h1>NexaPulse <span>AI</span></h1>
+      </div>
+    </div>
+    <nav class="top-nav" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#forecast">Forecast</a>
+      <a href="#customers">Customers</a>
+      <a href="#explorer">Explorer</a>
+    </nav>
+    <div class="top-actions">
+      <button id="themeToggle" class="btn btn-ghost" type="button" title="Switch theme">☀ Light</button>
+      <button id="downloadCsv" class="btn btn-ghost" type="button">Export CSV</button>
+      <button id="openAskAi" class="btn btn-ai" type="button">✦ Ask AI</button>
+    </div>
+  </header>
+
+  <main class="layout" id="overview">
+    <section class="hero card">
+      <div class="hero-copy">
+        <p class="hero-badge"><span class="pulse-dot"></span> Interactive demo · click any chart to filter</p>
+        <h2>Don't just view the dashboard.<br /><em>Ask it questions.</em></h2>
+        <p>
+          A next-level sales command center built with AI-assisted development:
+          live filters, forecasting, anomaly alerts, a simulated order pulse —
+          and an <strong>Ask AI</strong> assistant that answers questions from the data.
+          All numbers are synthetic sample data, safe to share anywhere.
+        </p>
+        <div class="hero-cta">
+          <button class="btn btn-ai" type="button" data-ask="Summarise performance and give me 3 recommendations">✦ Ask AI for a summary</button>
+          <button class="btn btn-ghost" type="button" data-ask="What will sales look like next month?">Forecast next month →</button>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div><span id="heroGrowth">—</span><small>growth in selected period</small></div>
+        <div><span id="heroOrders">—</span><small>orders analysed</small></div>
+        <div><span id="heroForecast">—</span><small>forecast · next month sales</small></div>
+      </div>
+    </section>
+
+    <section class="filters card" aria-label="Dashboard filters">
+      <label>Period
+        <select id="periodFilter">
+          <option value="6">Last 6 months</option>
+          <option value="12" selected>Last 12 months</option>
+          <option value="18">All 18 months</option>
+        </select>
+      </label>
+      <label>Category
+        <select id="categoryFilter"><option value="All">All categories</option></select>
+      </label>
+      <label>Channel
+        <select id="channelFilter"><option value="All">All channels</option></select>
+      </label>
+      <label>Region
+        <select id="storeFilter"><option value="All">All regions</option></select>
+      </label>
+      <button id="resetFilters" class="btn" type="button">Reset</button>
+    </section>
+    <p id="activeFilterNote" class="filter-note" hidden></p>
+
+    <section class="kpis" aria-label="Key metrics">
+      <article class="kpi card"><p>Net Sales</p><h3 id="kpiSales">—</h3><small id="kpiSalesSub">—</small></article>
+      <article class="kpi card"><p>Orders</p><h3 id="kpiOrders">—</h3><small id="kpiOrdersSub">—</small></article>
+      <article class="kpi card"><p>Items Sold</p><h3 id="kpiPieces">—</h3><small id="kpiPiecesSub">—</small></article>
+      <article class="kpi card"><p>Avg Order Value</p><h3 id="kpiAiv">—</h3><small>Net sales ÷ orders</small></article>
+      <article class="kpi card"><p>Repeat Customers</p><h3 id="kpiRepeat">—</h3><small id="kpiRepeatSub">—</small></article>
+      <article class="kpi card accent"><p>Top Category</p><h3 id="kpiCategory">—</h3><small id="kpiCategorySub">—</small></article>
+    </section>
+
+    <section class="grid grid-wide">
+      <article class="card panel span-2">
+        <div class="panel-head">
+          <div><h3>Sales Trend + AI Forecast</h3><p>Actual sales (bars), orders (line), next 3 months forecast (dashed).</p></div>
+          <span class="tag">Forecast ✦</span>
+        </div>
+        <div class="chart-box tall"><canvas id="trendChart"></canvas></div>
+      </article>
+
+      <article class="card panel insights">
+        <div class="panel-head"><div><h3>AI Insights</h3><p>Generated from the filtered data.</p></div><span class="tag gold">Auto</span></div>
+        <ul id="insightsList"></ul>
+        <button class="btn btn-ai btn-block" type="button" data-ask="Why are sales changing and what should I do next?">✦ Ask AI: what should I do next?</button>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Category Mix</h3><p>Click a slice to filter the whole dashboard</p></div></div>
+        <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Day-of-Week Sales</h3><p>When customers actually buy</p></div></div>
+        <div class="chart-box"><canvas id="dowChart"></canvas></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Channel Analysis</h3><p>Click a bar to filter by channel</p></div></div>
+        <div class="chart-box"><canvas id="channelChart"></canvas></div>
+      </article>
+    </section>
+
+    <section class="grid grid-wide" id="forecast">
+      <article class="card panel span-2">
+        <div class="panel-head"><div><h3>Region Performance</h3><p>Click a bar to filter by region</p></div></div>
+        <div class="chart-box"><canvas id="storeChart"></canvas></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Forecast & Alerts</h3><p>Trend model + anomaly detection</p></div><span class="tag gold">AI</span></div>
+        <div id="alertsList" class="alerts"></div>
+        <div class="target-box">
+          <div class="target-head"><span>Next-month target progress</span><strong id="targetPct">—</strong></div>
+          <div class="target-track"><div id="targetBar" class="target-bar"></div></div>
+          <small id="targetNote">—</small>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid grid-wide" id="customers">
+      <article class="card panel span-2">
+        <div class="panel-head"><div><h3>New vs Repeat Customers</h3><p>Monthly orders — watch loyalty grow</p></div></div>
+        <div class="chart-box"><canvas id="customerChart"></canvas></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head">
+          <div><h3>Live Order Pulse</h3><p>Simulated incoming orders</p></div>
+          <button id="liveToggle" class="btn btn-small" type="button">▶ Start live</button>
+        </div>
+        <ul id="liveFeed" class="live-feed">
+          <li class="live-empty">Press “Start live” to simulate orders arriving in real time.</li>
+        </ul>
+        <p class="fineprint">Simulation only — it does not change the historical KPIs above.</p>
+      </article>
+    </section>
+
+    <section class="grid grid-wide">
+      <article class="card panel span-2">
+        <div class="panel-head"><div><h3>Sales Heatmap</h3><p>Channel × weekday — darker means more sales</p></div></div>
+        <div id="heatmap" class="heatmap" role="table" aria-label="Channel by weekday sales heatmap"></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Loyalty Funnel</h3><p>Sample membership programme</p></div></div>
+        <div id="schemeFunnel" class="funnel"></div>
+        <p class="fineprint">Synthetic loyalty data for demonstration only.</p>
+      </article>
+    </section>
+
+    <section class="card panel" id="explorer">
+      <div class="panel-head">
+        <div><h3>Data Explorer</h3><p>Search categories, click a column to sort, export anytime.</p></div>
+        <div class="explorer-tools">
+          <input id="tableSearch" type="search" placeholder="Search category…" aria-label="Search category" />
+          <span class="tag" id="rowCount">—</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="name">Category ↕</th>
+              <th data-sort="sales">Net Sales ↕</th>
+              <th data-sort="share">Share ↕</th>
+              <th data-sort="orders">Orders ↕</th>
+              <th data-sort="pieces">Items ↕</th>
+              <th data-sort="asp">Avg Item Price ↕</th>
+            </tr>
+          </thead>
+          <tbody id="categoryTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card workflow">
+      <h3>How this was built — AI workflow, not manual reporting</h3>
+      <div class="steps">
+        <div><span>1</span><h4>Connect data</h4><p>At work: a cloud database on GCP. Here: synthetic data with the same shape.</p></div>
+        <div><span>2</span><h4>Prompt the AI tool</h4><p>Describe KPIs, charts, filters and an Ask AI assistant in plain English.</p></div>
+        <div><span>3</span><h4>Verify with SQL</h4><p>Check definitions and totals. Human judgement stays in charge.</p></div>
+        <div><span>4</span><h4>Ship & iterate</h4><p>GitHub → Vercel → live link. Every push redeploys automatically.</p></div>
+      </div>
+      <p class="fineprint">
+        Traditional route: write SQL for every cut, export to Excel, build charts by hand, repeat monthly.
+        AI-assisted route: define the metrics once, prompt for the dashboard, then iterate in minutes.
+        The Ask AI panel works instantly with built-in analytics, and can optionally connect to a
+        free-tier LLM through a secure Vercel serverless function — the API token never touches the browser or GitHub.
+      </p>
+    </section>
+  </main>
+
+  <footer>Built as a public portfolio project with synthetic data · No company data is used in this demo</footer>
+
+  <button id="askAiFab" class="ask-fab" type="button" aria-label="Open Ask AI">✦ Ask AI</button>
+
+  <div id="askAiOverlay" class="ask-overlay" hidden></div>
+  <aside id="askAiPanel" class="ask-panel" aria-label="Ask AI assistant" aria-hidden="true">
+    <div class="ask-head">
+      <div>
+        <h3>✦ Ask AI</h3>
+        <p id="askAiMode">Built-in analytics · answers from this dashboard's data</p>
+      </div>
+      <button id="closeAskAi" class="icon-btn" type="button" aria-label="Close Ask AI">✕</button>
+    </div>
+    <div class="ask-chips" id="askChips">
+      <button type="button">Summarise performance</button>
+      <button type="button">Which category is best?</button>
+      <button type="button">Forecast next month</button>
+      <button type="button">Why are sales growing?</button>
+      <button type="button">Best region and channel?</button>
+      <button type="button">Give me 3 recommendations</button>
+    </div>
+    <div id="askMessages" class="ask-messages" aria-live="polite"></div>
+    <form id="askForm" class="ask-form">
+      <input id="askInput" type="text" placeholder="Ask anything about this data…" autocomplete="off" maxlength="300" />
+      <button class="btn btn-ai" type="submit">Send</button>
+    </form>
+    <p class="ask-note">Answers use the currently filtered sample data. Add a free LLM token in Vercel to upgrade to live AI — see README.</p>
+  </aside>
+
+  <script>
+"use strict";
+
+/* ------------------------------------------------------------------ *
+ * NexaPulse AI — Sales Command Center (public portfolio demo)
+ *
+ * SYNTHETIC sample data, generated in the browser with a seeded RNG.
+ * No real company data is used. The Ask AI panel answers from this
+ * data with a built-in analytics engine, and can optionally upgrade
+ * to a live LLM through the secure Vercel function in api/ask.js —
+ * the API token lives only in Vercel environment variables, never
+ * in this file, the browser, or GitHub.
+ * ------------------------------------------------------------------ */
+
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rand = mulberry32(20270101);
+const pickWeighted = (items) => {
+  const total = items.reduce((sum, item) => sum + item.weight, 0);
+  let roll = rand() * total;
+  for (const item of items) { roll -= item.weight; if (roll <= 0) return item; }
+  return items[items.length - 1];
+};
+
+const CATEGORIES = [
+  { name: "Electronics", weight: 22, basePrice: 8500 },
+  { name: "Fashion", weight: 25, basePrice: 3800 },
+  { name: "Home & Living", weight: 15, basePrice: 6500 },
+  { name: "Beauty", weight: 13, basePrice: 2200 },
+  { name: "Sports & Fitness", weight: 10, basePrice: 4800 },
+  { name: "Grocery", weight: 8, basePrice: 1200 },
+  { name: "Toys & Games", weight: 4, basePrice: 1900 },
+  { name: "Books & Media", weight: 3, basePrice: 800 },
+];
+const CHANNELS = [
+  { name: "Mobile App", weight: 38 },
+  { name: "Website", weight: 27 },
+  { name: "Retail Store", weight: 20 },
+  { name: "Marketplace", weight: 10 },
+  { name: "Social Commerce", weight: 5 },
+];
+const STORES = [ // regions
+  { name: "Bengaluru", weight: 26 },
+  { name: "Mumbai", weight: 22 },
+  { name: "Delhi NCR", weight: 19 },
+  { name: "Hyderabad", weight: 14 },
+  { name: "Chennai", weight: 11 },
+  { name: "Pune", weight: 8 },
+];
+
+const MONTHS = [];
+for (let i = 0; i < 18; i += 1) MONTHS.push(new Date(2025, 6 + i, 1)); // Jul 2025 … Dec 2026
+const monthKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+const monthLabel = (d) => d.toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+
+function generateOrders() {
+  const orders = [];
+  let id = 1;
+  MONTHS.forEach((monthStart, monthIndex) => {
+    const seasonal = [0.94, 0.92, 1.03, 1.0, 1.06, 0.97, 0.95, 1.05, 1.13, 1.3, 1.36, 1.24][monthStart.getMonth()];
+    const orderCount = Math.round(165 * Math.pow(1.075, monthIndex) * seasonal * (0.92 + rand() * 0.16));
+    const repeatProbability = 0.18 + monthIndex * 0.012;
+    for (let n = 0; n < orderCount; n += 1) {
+      const category = pickWeighted(CATEGORIES);
+      const channel = pickWeighted(CHANNELS);
+      const store = pickWeighted(STORES);
+      const dayWeights = [1.18, 0.9, 0.94, 1.02, 0.96, 1.08, 1.32]; // Sun … Sat
+      let date = new Date(monthStart.getFullYear(), monthStart.getMonth(), 1 + Math.floor(rand() * 28));
+      if (rand() > dayWeights[date.getDay()] / 1.32) {
+        date = new Date(monthStart.getFullYear(), monthStart.getMonth(), 1 + Math.floor(rand() * 28));
+      }
+      const pieces = rand() < 0.62 ? 1 : rand() < 0.86 ? 2 : rand() < 0.96 ? 3 : 4;
+      const priceFactor = 0.45 + rand() * rand() * 2.1;
+      const unitPrice = Math.max(149, Math.round(category.basePrice * priceFactor / 10) * 10);
+      const discount = rand() < 0.42 ? 0.04 + rand() * 0.16 : 0;
+      orders.push({
+        id: id++, date, month: monthKey(monthStart),
+        category: category.name, channel: channel.name, store: store.name,
+        customerType: rand() < repeatProbability ? "Repeat" : "New",
+        pieces, netSales: Math.round(pieces * unitPrice * (1 - discount)),
+      });
+    }
+  });
+  return orders;
+}
+const ORDERS = generateOrders();
+
+/* ----------------------------- helpers ----------------------------- */
+const $ = (id) => document.getElementById(id);
+const inr = (value) => {
+  if (Math.abs(value) >= 1e7) return `₹${(value / 1e7).toFixed(2)} Cr`;
+  if (Math.abs(value) >= 1e5) return `₹${(value / 1e5).toFixed(1)} L`;
+  if (Math.abs(value) >= 1e3) return `₹${(value / 1e3).toFixed(1)} k`;
+  return `₹${Math.round(value).toLocaleString("en-IN")}`;
+};
+const num = (value) => Math.round(value).toLocaleString("en-IN");
+const pct = (value, digits = 1) => `${value.toFixed(digits)}%`;
+const sumBy = (rows, keyFn, valueFn = (r) => r.netSales) => {
+  const map = new Map();
+  rows.forEach((row) => map.set(keyFn(row), (map.get(keyFn(row)) || 0) + valueFn(row)));
+  return map;
+};
+const sortedEntries = (map) => [...map.entries()].sort((a, b) => b[1] - a[1]);
+
+function fillSelect(select, values) {
+  values.forEach((value) => {
+    const option = document.createElement("option");
+    option.value = value; option.textContent = value;
+    select.appendChild(option);
+  });
+}
+fillSelect($("categoryFilter"), CATEGORIES.map((c) => c.name));
+fillSelect($("channelFilter"), CHANNELS.map((c) => c.name));
+fillSelect($("storeFilter"), STORES.map((s) => s.name));
+
+function currentFilters() {
+  return {
+    period: Number($("periodFilter").value),
+    category: $("categoryFilter").value,
+    channel: $("channelFilter").value,
+    store: $("storeFilter").value,
+  };
+}
+function filteredOrders(ignorePeriod = false) {
+  const f = currentFilters();
+  const allowedMonths = new Set(MONTHS.slice(-f.period).map(monthKey));
+  return ORDERS.filter((order) =>
+    (ignorePeriod || allowedMonths.has(order.month)) &&
+    (f.category === "All" || order.category === f.category) &&
+    (f.channel === "All" || order.channel === f.channel) &&
+    (f.store === "All" || order.store === f.store));
+}
+
+function forecastNext(values, steps = 3) {
+  const n = values.length;
+  if (n < 2) return Array(steps).fill(values[0] || 0);
+  const meanX = (n - 1) / 2;
+  const meanY = values.reduce((a, b) => a + b, 0) / n;
+  let numerator = 0, denominator = 0;
+  values.forEach((y, x) => { numerator += (x - meanX) * (y - meanY); denominator += (x - meanX) ** 2; });
+  const slope = denominator ? numerator / denominator : 0;
+  const intercept = meanY - slope * meanX;
+  return Array.from({ length: steps }, (_, i) => Math.max(0, intercept + slope * (n + i)));
+}
+
+function computeStats(rows) {
+  const f = currentFilters();
+  const visibleMonths = MONTHS.slice(-f.period);
+  const totalSales = rows.reduce((s, r) => s + r.netSales, 0);
+  const totalPieces = rows.reduce((s, r) => s + r.pieces, 0);
+  const repeatOrders = rows.filter((r) => r.customerType === "Repeat").length;
+  const salesByMonthMap = sumBy(rows, (r) => r.month);
+  const monthlySales = visibleMonths.map((m) => salesByMonthMap.get(monthKey(m)) || 0);
+  const firstAvg = monthlySales.slice(0, 3).reduce((a, b) => a + b, 0) / Math.min(3, monthlySales.length || 1);
+  const lastAvg = monthlySales.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, monthlySales.length || 1);
+  const dowNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const dowSales = dowNames.map((_, day) => rows.filter((r) => r.date.getDay() === day).reduce((s, r) => s + r.netSales, 0));
+  return {
+    filters: f, visibleMonths, totalSales, totalPieces, repeatOrders,
+    repeatShare: rows.length ? (repeatOrders / rows.length) * 100 : 0,
+    aov: rows.length ? totalSales / rows.length : 0,
+    byCategory: sortedEntries(sumBy(rows, (r) => r.category)),
+    byChannel: sortedEntries(sumBy(rows, (r) => r.channel)),
+    byStore: sortedEntries(sumBy(rows, (r) => r.store)),
+    monthlySales,
+    forecast: forecastNext(monthlySales, 3),
+    growth: firstAvg > 0 ? ((lastAvg - firstAvg) / firstAvg) * 100 : 0,
+    dowNames, dowSales,
+    bestDow: dowNames[dowSales.indexOf(Math.max(...dowSales))],
+  };
+}
+
+function countUp(el, target, formatter) {
+  if (typeof requestAnimationFrame !== "function") { el.textContent = formatter(target); return; }
+  const start = performance.now(), duration = 650;
+  const tick = (now) => {
+    const progress = Math.min(1, (now - start) / duration);
+    el.textContent = formatter(target * (1 - (1 - progress) ** 3));
+    if (progress < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ------------------------------ charts ------------------------------ */
+const VIOLET = "#7c5cff", CYAN = "#22d3ee", PINK = "#f472b6", GREEN = "#34d399", AMBER = "#fbbf24";
+const PALETTE = [VIOLET, CYAN, PINK, GREEN, AMBER, "#60a5fa", "#a78bfa", "#f87171"];
+if (window.Chart) {
+  Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+  Chart.defaults.color = "#9aa6c7";
+}
+const charts = {};
+function drawChart(id, config) {
+  if (!window.Chart) return;
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart($(id), config);
+}
+const moneyTicks = { callback: (value) => inr(value) };
+const gridColor = "rgba(148,163,255,.14)";
+function clickToFilter(filterId) {
+  return (event, elements, chart) => {
+    if (!elements.length) return;
+    const label = chart.data.labels[elements[0].index];
+    const select = $(filterId);
+    if ([...select.options].some((o) => o.value === label)) {
+      select.value = label;
+      render();
+    }
+  };
+}
+
+/* ------------------------------ render ------------------------------ */
+let tableState = { search: "", sortKey: "sales", sortDir: -1 };
+let lastStats = null;
+
+function render() {
+  const rows = filteredOrders();
+  const s = computeStats(rows);
+  lastStats = s;
+  const { visibleMonths, totalSales } = s;
+
+  const active = [];
+  if (s.filters.category !== "All") active.push(`Category: ${s.filters.category}`);
+  if (s.filters.channel !== "All") active.push(`Channel: ${s.filters.channel}`);
+  if (s.filters.store !== "All") active.push(`Region: ${s.filters.store}`);
+  const note = $("activeFilterNote");
+  note.hidden = active.length === 0;
+  note.textContent = active.length ? `Filtered by ${active.join(" · ")} — click Reset to clear. Ask AI answers use this filtered view.` : "";
+
+  $("kpiSales").textContent = inr(totalSales);
+  $("kpiSalesSub").textContent = `${visibleMonths.length} months · ${monthLabel(visibleMonths[0])} to ${monthLabel(visibleMonths[visibleMonths.length - 1])}`;
+  $("kpiOrders").textContent = num(rows.length);
+  $("kpiOrdersSub").textContent = rows.length ? `${num(rows.length / visibleMonths.length)} orders / month avg` : "No orders match these filters";
+  $("kpiPieces").textContent = num(s.totalPieces);
+  $("kpiPiecesSub").textContent = rows.length ? `${(s.totalPieces / rows.length).toFixed(2)} items per order` : "—";
+  $("kpiAiv").textContent = rows.length ? inr(s.aov) : "—";
+  $("kpiRepeat").textContent = pct(s.repeatShare);
+  $("kpiRepeatSub").textContent = `${num(s.repeatOrders)} repeat · ${num(rows.length - s.repeatOrders)} new orders`;
+  $("kpiCategory").textContent = s.byCategory.length ? s.byCategory[0][0] : "—";
+  $("kpiCategorySub").textContent = s.byCategory.length && totalSales ? `${pct((s.byCategory[0][1] / totalSales) * 100)} of net sales` : "—";
+  countUp($("heroOrders"), rows.length, (v) => num(v));
+  countUp($("heroGrowth"), s.growth, (v) => `${v >= 0 ? "+" : ""}${v.toFixed(0)}%`);
+  $("heroForecast").textContent = inr(s.forecast[0]);
+
+  // Trend + forecast
+  const futureMonths = [1, 2, 3].map((i) => {
+    const last = visibleMonths[visibleMonths.length - 1];
+    return new Date(last.getFullYear(), last.getMonth() + i, 1);
+  });
+  const ordersByMonth = sumBy(rows, (r) => r.month, () => 1);
+  const forecastLine = [...Array(Math.max(0, visibleMonths.length - 1)).fill(null), s.monthlySales[s.monthlySales.length - 1] || 0, ...s.forecast];
+  drawChart("trendChart", {
+    data: {
+      labels: [...visibleMonths.map(monthLabel), ...futureMonths.map((m) => `${monthLabel(m)} ✦`)],
+      datasets: [
+        { type: "bar", label: "Net Sales", data: [...s.monthlySales, null, null, null], backgroundColor: "rgba(124,92,255,.75)", hoverBackgroundColor: VIOLET, borderRadius: 7, yAxisID: "y" },
+        { type: "line", label: "Orders", data: [...visibleMonths.map((m) => ordersByMonth.get(monthKey(m)) || 0), null, null, null], borderColor: CYAN, backgroundColor: CYAN, tension: 0.35, pointRadius: 3, yAxisID: "y1" },
+        { type: "line", label: "Forecast", data: forecastLine, borderColor: PINK, backgroundColor: PINK, borderDash: [7, 6], tension: 0.35, pointRadius: 4, yAxisID: "y" },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      plugins: { legend: { position: "top", align: "end" }, tooltip: { callbacks: { label: (c) => c.parsed.y == null ? "" : c.dataset.label === "Orders" ? ` Orders: ${num(c.parsed.y)}` : ` ${c.dataset.label}: ${inr(c.parsed.y)}` } } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: gridColor }, ticks: moneyTicks },
+        y1: { position: "right", grid: { drawOnChartArea: false }, ticks: { callback: (v) => num(v) } },
+      },
+    },
+  });
+
+  drawChart("categoryChart", {
+    type: "doughnut",
+    data: { labels: s.byCategory.map(([k]) => k), datasets: [{ data: s.byCategory.map(([, v]) => v), backgroundColor: PALETTE, borderWidth: 0, hoverOffset: 10 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: "62%", onClick: clickToFilter("categoryFilter"), plugins: { legend: { position: "bottom", labels: { boxWidth: 11, padding: 12 } }, tooltip: { callbacks: { label: (c) => ` ${c.label}: ${inr(c.parsed)} (${totalSales ? pct((c.parsed / totalSales) * 100) : "0%"}) — click to filter` } } } },
+  });
+
+  const dowOrder = [1, 2, 3, 4, 5, 6, 0];
+  drawChart("dowChart", {
+    type: "bar",
+    data: { labels: dowOrder.map((d) => s.dowNames[d]), datasets: [{ label: "Net Sales", data: dowOrder.map((d) => s.dowSales[d]), backgroundColor: dowOrder.map((d) => (s.dowSales[d] === Math.max(...s.dowSales) ? CYAN : "rgba(34,211,238,.4)")), borderRadius: 8 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${inr(c.parsed.y)}` } } }, scales: { x: { grid: { display: false } }, y: { grid: { color: gridColor }, ticks: moneyTicks } } },
+  });
+
+  drawChart("channelChart", {
+    type: "bar",
+    data: { labels: s.byChannel.map(([k]) => k), datasets: [{ label: "Net Sales", data: s.byChannel.map(([, v]) => v), backgroundColor: PALETTE, borderRadius: 8 }] },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, onClick: clickToFilter("channelFilter"), plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${inr(c.parsed.x)} — click to filter` } } }, scales: { x: { grid: { color: gridColor }, ticks: moneyTicks }, y: { grid: { display: false } } } },
+  });
+
+  drawChart("storeChart", {
+    type: "bar",
+    data: { labels: s.byStore.map(([k]) => k), datasets: [{ label: "Net Sales", data: s.byStore.map(([, v]) => v), backgroundColor: "rgba(52,211,153,.75)", hoverBackgroundColor: GREEN, borderRadius: 8 }] },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, onClick: clickToFilter("storeFilter"), plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${inr(c.parsed.x)} — click to filter` } } }, scales: { x: { grid: { color: gridColor }, ticks: moneyTicks }, y: { grid: { display: false } } } },
+  });
+
+  // New vs repeat stacked bars
+  const newByMonth = sumBy(rows.filter((r) => r.customerType === "New"), (r) => r.month, () => 1);
+  const repeatByMonth = sumBy(rows.filter((r) => r.customerType === "Repeat"), (r) => r.month, () => 1);
+  drawChart("customerChart", {
+    type: "bar",
+    data: {
+      labels: visibleMonths.map(monthLabel),
+      datasets: [
+        { label: "New customers", data: visibleMonths.map((m) => newByMonth.get(monthKey(m)) || 0), backgroundColor: "rgba(96,165,250,.8)", borderRadius: 5 },
+        { label: "Repeat customers", data: visibleMonths.map((m) => repeatByMonth.get(monthKey(m)) || 0), backgroundColor: "rgba(244,114,182,.85)", borderRadius: 5 },
+      ],
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "top", align: "end" } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, grid: { color: gridColor }, ticks: { callback: (v) => num(v) } } } },
+  });
+
+  // Insights
+  const insights = rows.length ? [
+    `<strong>${s.byCategory[0][0]}</strong> leads with <strong>${pct((s.byCategory[0][1] / totalSales) * 100)}</strong> of net sales (${inr(s.byCategory[0][1])}). Click its slice to drill in.`,
+    `<strong>${s.bestDow}</strong> is the strongest selling day — schedule launches and offers around it.`,
+    `Repeat customers drive <strong>${pct(s.repeatShare)}</strong> of orders, and loyalty is trending up month by month.`,
+    `<strong>${s.byStore[0][0]}</strong> is the top region (${inr(s.byStore[0][1])}); <strong>${s.byChannel[0][0]}</strong> is the biggest channel.`,
+    `Forecast: next month ≈ <strong>${inr(s.forecast[0])}</strong> if the current trend holds.`,
+  ] : ["No orders match these filters. Try widening the period or clearing a filter."];
+  $("insightsList").innerHTML = insights.map((text) => `<li>${text}</li>`).join("");
+
+  // Forecast & anomaly alerts
+  const changes = s.monthlySales.slice(1).map((value, i) => ({
+    month: visibleMonths[i + 1],
+    change: s.monthlySales[i] > 0 ? ((value - s.monthlySales[i]) / s.monthlySales[i]) * 100 : 0,
+  }));
+  const biggestJump = changes.length ? changes.reduce((a, b) => (b.change > a.change ? b : a)) : null;
+  const biggestDrop = changes.length ? changes.reduce((a, b) => (b.change < a.change ? b : a)) : null;
+  const bestMonthIndex = s.monthlySales.indexOf(Math.max(...s.monthlySales));
+  $("alertsList").innerHTML = rows.length ? `
+    <div class="alert info"><b>✦ Next-month forecast: ${inr(s.forecast[0])}</b>3-month outlook: ${s.forecast.map(inr).join(" → ")} (trend model on filtered sales).</div>
+    <div class="alert good"><b>▲ Biggest jump: ${monthLabel(biggestJump.month)} (${biggestJump.change >= 0 ? "+" : ""}${biggestJump.change.toFixed(0)}%)</b>Best month so far: ${monthLabel(visibleMonths[bestMonthIndex])} at ${inr(s.monthlySales[bestMonthIndex])}.</div>
+    <div class="alert warn"><b>▼ Weakest move: ${monthLabel(biggestDrop.month)} (${biggestDrop.change.toFixed(0)}%)</b>Worth checking campaigns, stock, or seasonality for that month.</div>
+  ` : `<div class="alert warn"><b>No data in this view</b>Clear a filter to see forecast and alerts.</div>`;
+
+  const lastMonthSales = s.monthlySales[s.monthlySales.length - 1] || 0;
+  const target = lastMonthSales * 1.12;
+  const targetProgress = target > 0 ? Math.min(100, (s.forecast[0] / target) * 100) : 0;
+  $("targetPct").textContent = pct(targetProgress, 0);
+  $("targetBar").style.width = `${targetProgress}%`;
+  $("targetNote").textContent = `Forecast ${inr(s.forecast[0])} vs a stretch target of ${inr(target)} (last month +12%).`;
+
+  renderHeatmap(rows);
+  renderTable(rows, s);
+}
+
+function renderHeatmap(rows) {
+  const dowOrder = [1, 2, 3, 4, 5, 6, 0];
+  const dowNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const values = CHANNELS.map((channel) =>
+    dowOrder.map((day) => rows
+      .filter((r) => r.channel === channel.name && r.date.getDay() === day)
+      .reduce((sum, r) => sum + r.netSales, 0)));
+  const max = Math.max(1, ...values.flat());
+  let html = `<div class="heat-row"><div></div>${dowOrder.map((d) => `<div class="heat-head">${dowNames[d]}</div>`).join("")}</div>`;
+  CHANNELS.forEach((channel, i) => {
+    html += `<div class="heat-row"><div class="heat-label">${channel.name}</div>${values[i].map((value) => {
+      const alpha = 0.14 + (value / max) * 0.82;
+      return `<div class="heat-cell" title="${channel.name}: ${inr(value)}" style="background:rgba(124,92,255,${alpha.toFixed(2)})">${inr(value)}</div>`;
+    }).join("")}</div>`;
+  });
+  $("heatmap").innerHTML = html;
+}
+
+function renderTable(rows, s) {
+  let tableRows = s.byCategory.map(([name, sales]) => {
+    const catRows = rows.filter((r) => r.category === name);
+    const pieces = catRows.reduce((sum, r) => sum + r.pieces, 0);
+    return {
+      name, sales, pieces,
+      share: s.totalSales ? (sales / s.totalSales) * 100 : 0,
+      orders: catRows.length,
+      asp: pieces ? sales / pieces : 0,
+    };
+  });
+  if (tableState.search) {
+    tableRows = tableRows.filter((r) => r.name.toLowerCase().includes(tableState.search.toLowerCase()));
+  }
+  tableRows.sort((a, b) => {
+    const key = tableState.sortKey;
+    const cmp = typeof a[key] === "string" ? a[key].localeCompare(b[key]) : a[key] - b[key];
+    return cmp * tableState.sortDir;
+  });
+  $("rowCount").textContent = `${tableRows.length} categories`;
+  $("categoryTable").innerHTML = tableRows.map((r) => `<tr>
+      <td><strong>${r.name}</strong></td>
+      <td>${inr(r.sales)}</td>
+      <td><span class="share-pill">${pct(r.share)}</span></td>
+      <td>${num(r.orders)}</td>
+      <td>${num(r.pieces)}</td>
+      <td>${inr(r.asp)}</td>
+    </tr>`).join("") || `<tr><td colspan="6">No category matches your search.</td></tr>`;
+}
+
+/* --------------------------- loyalty funnel --------------------------- */
+(function renderLoyalty() {
+  const members = 12480, active = 8930, redeemed = 3210;
+  const funnelRows = [
+    ["Members", members, ""],
+    ["Active", active, "green"],
+    ["Redeemed", redeemed, "rose"],
+  ];
+  $("schemeFunnel").innerHTML =
+    funnelRows.map(([label, value, cls]) => `
+      <div class="funnel-row"><span>${label}</span>
+        <div class="funnel-track"><div class="funnel-bar ${cls}" style="width:${Math.max(5, (value / members) * 100)}%"></div></div>
+        <span>${num(value)}</span>
+      </div>`).join("") +
+    `<p class="fineprint" style="margin:4px 0 0">72% of members are active. Repeat customers already drive a growing share of orders — loyalty is working.</p>`;
+})();
+
+/* ------------------------------ live pulse ------------------------------ */
+let liveTimer = null;
+function simulatedOrder() {
+  const category = pickWeighted(CATEGORIES);
+  const channel = pickWeighted(CHANNELS);
+  const store = pickWeighted(STORES);
+  const amount = Math.round(category.basePrice * (0.5 + rand() * 1.6) / 10) * 10;
+  return { category: category.name, channel: channel.name, store: store.name, amount };
+}
+$("liveToggle").addEventListener("click", () => {
+  const feed = $("liveFeed");
+  if (liveTimer) {
+    clearInterval(liveTimer); liveTimer = null;
+    $("liveToggle").textContent = "▶ Start live";
+    return;
+  }
+  $("liveToggle").textContent = "⏸ Pause live";
+  if (feed.querySelector(".live-empty")) feed.innerHTML = "";
+  const push = () => {
+    const order = simulatedOrder();
+    const item = document.createElement("li");
+    item.innerHTML = `<div><strong>${order.category}</strong><br /><span>${order.channel} · ${order.store}</span></div><strong>${inr(order.amount)}</strong>`;
+    feed.prepend(item);
+    while (feed.children.length > 6) feed.removeChild(feed.lastChild);
+  };
+  push();
+  liveTimer = setInterval(push, 2600);
+});
+
+/* ------------------------------ Ask AI ------------------------------ */
+const askPanel = $("askAiPanel"), askOverlay = $("askAiOverlay"), askMessages = $("askMessages");
+let askWelcomed = false;
+
+function openAskAi() {
+  askPanel.classList.add("open");
+  askPanel.setAttribute("aria-hidden", "false");
+  askOverlay.hidden = false;
+  if (!askWelcomed) {
+    askWelcomed = true;
+    addMessage("Hi! I'm your dashboard assistant ✦\nAsk me about sales, categories, regions, channels, repeat customers, growth, or next month's forecast. I answer from the data currently on screen — change the filters and my answers change too.", "ai", "Built-in analytics");
+  }
+  $("askInput").focus();
+}
+function closeAskAi() {
+  askPanel.classList.remove("open");
+  askPanel.setAttribute("aria-hidden", "true");
+  askOverlay.hidden = true;
+}
+function addMessage(text, who, source) {
+  const el = document.createElement("div");
+  el.className = `msg ${who}`;
+  el.textContent = text;
+  if (source) {
+    const tag = document.createElement("span");
+    tag.className = "msg-source";
+    tag.textContent = source;
+    el.appendChild(tag);
+  }
+  askMessages.appendChild(el);
+  askMessages.scrollTop = askMessages.scrollHeight;
+  return el;
+}
+
+function contextSummary(s, rows) {
+  const f = s.filters;
+  return [
+    `Filters: last ${f.period} months, category=${f.category}, channel=${f.channel}, region=${f.store}.`,
+    `Net sales ${inr(s.totalSales)}, orders ${num(rows.length)}, items ${num(s.totalPieces)}, avg order value ${inr(s.aov)}, repeat customer share ${pct(s.repeatShare)}.`,
+    `Growth (last 3 vs first 3 months in view): ${s.growth.toFixed(0)}%. Best weekday: ${s.bestDow}.`,
+    `Top categories: ${s.byCategory.slice(0, 4).map(([k, v]) => `${k} ${inr(v)}`).join(", ")}.`,
+    `Channels: ${s.byChannel.map(([k, v]) => `${k} ${inr(v)}`).join(", ")}.`,
+    `Regions: ${s.byStore.map(([k, v]) => `${k} ${inr(v)}`).join(", ")}.`,
+    `Monthly sales: ${s.visibleMonths.map((m, i) => `${monthLabel(m)} ${inr(s.monthlySales[i])}`).join(", ")}.`,
+    `Forecast next 3 months: ${s.forecast.map(inr).join(", ")}.`,
+    "All data is synthetic sample data.",
+  ].join("\n");
+}
+
+function localAnswer(question) {
+  const rows = filteredOrders();
+  const s = computeStats(rows);
+  const q = question.toLowerCase();
+  const has = (...words) => words.some((w) => q.includes(w));
+  if (!rows.length) return "There is no data in the current filter view. Clear a filter or widen the period, then ask me again.";
+
+  const mentionedCategories = CATEGORIES.filter((c) =>
+    q.includes(c.name.toLowerCase()) || q.includes(c.name.toLowerCase().split(" ")[0]));
+  if (mentionedCategories.length >= 2 && has("compare", "vs", "versus", "or", "better", "difference")) {
+    const [a, b] = mentionedCategories.slice(0, 2).map((c) => {
+      const catRows = rows.filter((r) => r.category === c.name);
+      return { name: c.name, sales: catRows.reduce((sum, r) => sum + r.netSales, 0), orders: catRows.length };
+    });
+    const winner = a.sales >= b.sales ? a : b;
+    return `${a.name}: ${inr(a.sales)} from ${num(a.orders)} orders.\n${b.name}: ${inr(b.sales)} from ${num(b.orders)} orders.\n\n${winner.name} is ahead in this view with ${pct((winner.sales / s.totalSales) * 100)} of total sales.`;
+  }
+
+  const monthNames = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const monthIndex = monthNames.findIndex((m) => q.includes(m));
+  if (monthIndex >= 0 && has("sales", "revenue", "orders", "how much", "in ")) {
+    const allRows = filteredOrders(true);
+    const matches = MONTHS.filter((m) => m.getMonth() === monthIndex);
+    const lines = matches.map((m) => {
+      const monthRows = allRows.filter((r) => r.month === monthKey(m));
+      return `${monthLabel(m)}: ${inr(monthRows.reduce((sum, r) => sum + r.netSales, 0))} from ${num(monthRows.length)} orders`;
+    });
+    return `Here is that month (with your category/channel/region filters applied):\n${lines.join("\n")}`;
+  }
+
+  if (has("forecast", "predict", "next month", "future", "expect")) {
+    return `Based on the current trend, I forecast:\n• Next month: ${inr(s.forecast[0])}\n• Month after: ${inr(s.forecast[1])}\n• Third month: ${inr(s.forecast[2])}\n\nThis is a trend model on the filtered monthly sales — campaigns, festivals, or stock issues can move the real number.`;
+  }
+  if (has("recommend", "suggest", "improve", "what should", "action", "grow faster", "advice")) {
+    const worst = s.byCategory[s.byCategory.length - 1];
+    return `Three moves I would make from this data:\n\n1. Double down on ${s.byCategory[0][0]} (${pct((s.byCategory[0][1] / s.totalSales) * 100)} of sales) — protect stock and visibility on ${s.bestDow}, your best day.\n2. Grow repeat customers beyond ${pct(s.repeatShare)} with loyalty offers; repeat buyers are cheaper than new acquisition.\n3. Fix or rethink ${worst[0]} (${inr(worst[1])}) — bundle it with ${s.byCategory[0][0]} or test a price/promo change on ${s.byChannel[0][0]}, your biggest channel.`;
+  }
+  if (has("why", "growth", "growing", "increase", "decrease", "trend", "changing")) {
+    return `Sales are ${s.growth >= 0 ? "up" : "down"} ${Math.abs(s.growth).toFixed(0)}% comparing the last 3 months in view with the first 3.\n\nMain drivers in this data:\n• ${s.byCategory[0][0]} is the biggest category at ${inr(s.byCategory[0][1])}\n• ${s.byChannel[0][0]} brings the most channel sales (${inr(s.byChannel[0][1])})\n• Repeat customers are ${pct(s.repeatShare)} of orders and rising\n• ${s.bestDow} is consistently the strongest weekday\n\nNext month's trend forecast is ${inr(s.forecast[0])}.`;
+  }
+  if (has("repeat", "loyal", "returning", "new customer")) {
+    return `Repeat customers account for ${pct(s.repeatShare)} of orders (${num(s.repeatOrders)} of ${num(rows.length)}), while new customers are ${pct(100 - s.repeatShare)}.\n\nThe monthly chart shows the repeat share climbing over time — a healthy sign that loyalty is compounding.`;
+  }
+  if (has("category", "product", "best seller", "top selling", "worst")) {
+    const worst = s.byCategory[s.byCategory.length - 1];
+    return `Top category: ${s.byCategory[0][0]} with ${inr(s.byCategory[0][1])} (${pct((s.byCategory[0][1] / s.totalSales) * 100)} of sales).\nRunner-up: ${s.byCategory[1] ? `${s.byCategory[1][0]} at ${inr(s.byCategory[1][1])}` : "—"}.\nWeakest: ${worst[0]} at ${inr(worst[1])}.\n\nTip: click a slice in the Category Mix chart to filter the whole dashboard to that category.`;
+  }
+  if (has("region", "store", "city", "where")) {
+    return `Top region: ${s.byStore[0][0]} with ${inr(s.byStore[0][1])} (${pct((s.byStore[0][1] / s.totalSales) * 100)} of sales).\nFull ranking:\n${s.byStore.map(([k, v], i) => `${i + 1}. ${k} — ${inr(v)}`).join("\n")}`;
+  }
+  if (has("channel", "app", "website", "online", "marketplace", "social")) {
+    return `Biggest channel: ${s.byChannel[0][0]} with ${inr(s.byChannel[0][1])} (${pct((s.byChannel[0][1] / s.totalSales) * 100)} of sales).\nFull ranking:\n${s.byChannel.map(([k, v], i) => `${i + 1}. ${k} — ${inr(v)}`).join("\n")}\n\nCheck the heatmap to see which channel wins on which weekday.`;
+  }
+  if (has("day", "weekday", "weekend", "saturday", "sunday", "when")) {
+    return `${s.bestDow} is your strongest selling day in this view.\n\nWeekday sales:\n${[1, 2, 3, 4, 5, 6, 0].map((d) => `${s.dowNames[d]}: ${inr(s.dowSales[d])}`).join("\n")}\n\nLaunch offers just before ${s.bestDow} to catch the peak.`;
+  }
+  if (has("average", "aov", "order value", "basket")) {
+    return `Average order value is ${inr(s.aov)} (net sales ${inr(s.totalSales)} ÷ ${num(rows.length)} orders), with ${(s.totalPieces / rows.length).toFixed(2)} items per order.`;
+  }
+  if (has("anomal", "spike", "drop", "best month", "worst month", "alert")) {
+    const bestIndex = s.monthlySales.indexOf(Math.max(...s.monthlySales));
+    const worstIndex = s.monthlySales.indexOf(Math.min(...s.monthlySales));
+    return `Best month: ${monthLabel(s.visibleMonths[bestIndex])} at ${inr(s.monthlySales[bestIndex])}.\nWeakest month: ${monthLabel(s.visibleMonths[worstIndex])} at ${inr(s.monthlySales[worstIndex])}.\n\nSee the Forecast & Alerts panel for the biggest jump and drop.`;
+  }
+  if (has("hello", "hi", "hey", "help", "what can you")) {
+    return "Hi! Try asking me:\n• Summarise performance\n• Which category is best?\n• Forecast next month\n• Why are sales growing?\n• Compare Electronics vs Fashion\n• Give me 3 recommendations";
+  }
+  // Default: summary
+  return `Here is the current view (last ${s.filters.period} months${s.filters.category !== "All" ? `, ${s.filters.category}` : ""}${s.filters.channel !== "All" ? `, ${s.filters.channel}` : ""}${s.filters.store !== "All" ? `, ${s.filters.store}` : ""}):\n\n• Net sales: ${inr(s.totalSales)} from ${num(rows.length)} orders\n• Avg order value: ${inr(s.aov)} · Repeat customers: ${pct(s.repeatShare)}\n• Top category: ${s.byCategory[0][0]} (${pct((s.byCategory[0][1] / s.totalSales) * 100)})\n• Top region: ${s.byStore[0][0]} · Top channel: ${s.byChannel[0][0]} · Best day: ${s.bestDow}\n• Growth: ${s.growth >= 0 ? "+" : ""}${s.growth.toFixed(0)}% · Next-month forecast: ${inr(s.forecast[0])}\n\nAsk me "why", "forecast", or "recommendations" to go deeper.`;
+}
+
+async function askQuestion(question) {
+  const trimmed = question.trim();
+  if (!trimmed) return;
+  openAskAi();
+  addMessage(trimmed, "user");
+  const typing = addMessage("Analysing the data…", "ai");
+  typing.classList.add("typing");
+  const rows = filteredOrders();
+  const s = computeStats(rows);
+  const fallback = localAnswer(trimmed);
+
+  // Optional live LLM via Vercel serverless function. If no free token is
+  // configured there, it returns quickly and we use the built-in answer.
+  try {
+    if (typeof fetch !== "function" || !/^https?:$/.test(window.location.protocol)) throw new Error("offline");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 9000);
+    const response = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: trimmed, context: contextSummary(s, rows) }),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    if (!response.ok) throw new Error(`api ${response.status}`);
+    const data = await response.json();
+    if (!data.answer) throw new Error("empty answer");
+    typing.remove();
+    addMessage(data.answer, "ai", data.model ? `Live AI · ${data.model}` : "Live AI");
+    $("askAiMode").textContent = "Live AI connected · answers grounded in this dashboard's data";
+  } catch (error) {
+    typing.remove();
+    addMessage(fallback, "ai", "Built-in analytics");
+  }
+}
+
+$("openAskAi").addEventListener("click", openAskAi);
+$("askAiFab").addEventListener("click", openAskAi);
+$("closeAskAi").addEventListener("click", closeAskAi);
+askOverlay.addEventListener("click", closeAskAi);
+$("askForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = $("askInput");
+  askQuestion(input.value);
+  input.value = "";
+});
+document.querySelectorAll("#askChips button").forEach((button) =>
+  button.addEventListener("click", () => askQuestion(button.textContent)));
+document.querySelectorAll("[data-ask]").forEach((button) =>
+  button.addEventListener("click", () => askQuestion(button.getAttribute("data-ask"))));
+
+/* ------------------------------ events ------------------------------ */
+["periodFilter", "categoryFilter", "channelFilter", "storeFilter"].forEach((id) =>
+  $(id).addEventListener("change", render));
+$("resetFilters").addEventListener("click", () => {
+  $("periodFilter").value = "12";
+  $("categoryFilter").value = "All";
+  $("channelFilter").value = "All";
+  $("storeFilter").value = "All";
+  render();
+});
+$("tableSearch").addEventListener("input", (event) => {
+  tableState.search = event.target.value;
+  if (lastStats) renderTable(filteredOrders(), lastStats);
+});
+document.querySelectorAll("th[data-sort]").forEach((th) =>
+  th.addEventListener("click", () => {
+    const key = th.getAttribute("data-sort");
+    if (tableState.sortKey === key) tableState.sortDir *= -1;
+    else { tableState.sortKey = key; tableState.sortDir = key === "name" ? 1 : -1; }
+    if (lastStats) renderTable(filteredOrders(), lastStats);
+  }));
+$("themeToggle").addEventListener("click", () => {
+  const light = document.body.classList.toggle("light");
+  $("themeToggle").textContent = light ? "🌙 Dark" : "☀ Light";
+});
+$("downloadCsv").addEventListener("click", () => {
+  const rows = filteredOrders();
+  const header = "order_id,date,category,channel,region,customer_type,items,net_sales_inr";
+  const lines = rows.map((r) => [r.id, r.date.toISOString().slice(0, 10), `"${r.category}"`, `"${r.channel}"`, r.store, r.customerType, r.pieces, r.netSales].join(","));
+  const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "nexapulse-sample-sales.csv";
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+
+render();
+
+</script>
+</body>
+</html>
