@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NexaPulse AI — Sales Command Center</title>
+  <meta name="description" content="An interactive AI sales command center with Ask AI chat, forecasting, anomaly detection and live simulation. Synthetic sample data." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">◈</div>
+      <div>
+        <p class="eyebrow">AI SALES COMMAND CENTER · SAMPLE DATA</p>
+        <h1>NexaPulse <span>AI</span></h1>
+      </div>
+    </div>
+    <nav class="top-nav" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#simulator">Simulator</a>
+      <a href="#battle">Battle</a>
+      <a href="#forecast">Forecast</a>
+      <a href="#customers">Customers</a>
+      <a href="#explorer">Explorer</a>
+    </nav>
+    <div class="top-actions">
+      <div class="accent-picker" role="group" aria-label="Accent colour theme">
+        <button class="accent-swatch is-active" type="button" data-accent="violet" aria-label="Violet accent" aria-pressed="true" title="Violet accent"></button>
+        <button class="accent-swatch" type="button" data-accent="cyan" aria-label="Cyan accent" aria-pressed="false" title="Cyan accent"></button>
+        <button class="accent-swatch" type="button" data-accent="emerald" aria-label="Emerald accent" aria-pressed="false" title="Emerald accent"></button>
+        <button class="accent-swatch" type="button" data-accent="sunset" aria-label="Sunset accent" aria-pressed="false" title="Sunset accent"></button>
+      </div>
+      <button id="storyBtn" class="btn btn-ghost" type="button" aria-label="Start guided story mode">▶ Story</button>
+      <button id="commandBtn" class="btn btn-ghost command-hint" type="button" aria-label="Open command palette" title="Open command palette">⌘K</button>
+      <button id="themeToggle" class="btn btn-ghost" type="button" title="Switch theme">☀ Light</button>
+      <button id="downloadCsv" class="btn btn-ghost" type="button">Export CSV</button>
+      <button id="openAskAi" class="btn btn-ai" type="button">✦ Ask AI</button>
+    </div>
+  </header>
+
+  <main class="layout" id="overview">
+    <section class="hero card">
+      <div class="hero-copy">
+        <p class="hero-badge"><span class="pulse-dot"></span> Interactive demo · click charts &amp; KPIs · press ⌘K · try the simulator</p>
+        <h2>Don't just view the dashboard.<br /><em>Ask it questions.</em></h2>
+        <p>
+          A next-level sales command center built with AI-assisted development:
+          live filters, forecasting, anomaly alerts, a simulated order pulse —
+          and an <strong>Ask AI</strong> assistant that answers questions from the data.
+          All numbers are synthetic sample data, safe to share anywhere.
+        </p>
+        <div class="hero-cta">
+          <button class="btn btn-ai" type="button" data-ask="Summarise performance and give me 3 recommendations">✦ Ask AI for a summary</button>
+          <button class="btn btn-ghost" type="button" data-ask="What will sales look like next month?">Forecast next month →</button>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div><span id="heroGrowth">—</span><small>growth in selected period</small></div>
+        <div><span id="heroOrders">—</span><small>orders analysed</small></div>
+        <div><span id="heroForecast">—</span><small>forecast · next month sales</small></div>
+      </div>
+    </section>
+
+    <section class="filters card" aria-label="Dashboard filters">
+      <label>Period
+        <select id="periodFilter">
+          <option value="6">Last 6 months</option>
+          <option value="12" selected>Last 12 months</option>
+          <option value="18">All 18 months</option>
+        </select>
+      </label>
+      <label>Category
+        <select id="categoryFilter"><option value="All">All categories</option></select>
+      </label>
+      <label>Channel
+        <select id="channelFilter"><option value="All">All channels</option></select>
+      </label>
+      <label>Region
+        <select id="storeFilter"><option value="All">All regions</option></select>
+      </label>
+      <button id="resetFilters" class="btn" type="button">Reset</button>
+    </section>
+    <p id="activeFilterNote" class="filter-note" hidden></p>
+
+    <section class="saved-views card" aria-label="Saved views and sharing">
+      <div class="saved-views-controls">
+        <input id="viewName" type="text" maxlength="40" placeholder="Name this view (e.g. Fashion in Mumbai)" aria-label="Saved view name" />
+        <button id="saveView" class="btn btn-small" type="button">★ Save view</button>
+        <button id="shareLink" class="btn btn-ghost btn-small" type="button">🔗 Copy share link</button>
+      </div>
+      <div id="savedViews" class="saved-view-chips" aria-live="polite"></div>
+    </section>
+
+    <section class="kpis" aria-label="Key metrics — activate a card for drill-down details">
+      <article class="kpi card drillable" data-drill="sales" tabindex="0" role="button" aria-label="Drill into net sales"><p>Net Sales</p><h3 id="kpiSales">—</h3><small id="kpiSalesSub">—</small></article>
+      <article class="kpi card drillable" data-drill="orders" tabindex="0" role="button" aria-label="Drill into orders"><p>Orders</p><h3 id="kpiOrders">—</h3><small id="kpiOrdersSub">—</small></article>
+      <article class="kpi card drillable" data-drill="pieces" tabindex="0" role="button" aria-label="Drill into items sold"><p>Items Sold</p><h3 id="kpiPieces">—</h3><small id="kpiPiecesSub">—</small></article>
+      <article class="kpi card drillable" data-drill="aov" tabindex="0" role="button" aria-label="Drill into average order value"><p>Avg Order Value</p><h3 id="kpiAiv">—</h3><small>Net sales ÷ orders</small></article>
+      <article class="kpi card drillable" data-drill="repeat" tabindex="0" role="button" aria-label="Drill into repeat customers"><p>Repeat Customers</p><h3 id="kpiRepeat">—</h3><small id="kpiRepeatSub">—</small></article>
+      <article class="kpi card accent drillable" data-drill="category" tabindex="0" role="button" aria-label="Drill into top category"><p>Top Category</p><h3 id="kpiCategory">—</h3><small id="kpiCategorySub">—</small></article>
+    </section>
+
+    <section class="grid grid-wide">
+      <article class="card panel span-2">
+        <div class="panel-head">
+          <div><h3>Sales Trend + AI Forecast</h3><p>Actual sales (bars), orders (line), next 3 months forecast (dashed).</p></div>
+          <span class="tag">Forecast ✦</span>
+        </div>
+        <div class="chart-box tall"><canvas id="trendChart"></canvas></div>
+      </article>
+
+      <article class="card panel insights">
+        <div class="panel-head"><div><h3>AI Insights</h3><p>Generated from the filtered data.</p></div><span class="tag gold">Auto</span></div>
+        <ul id="insightsList"></ul>
+        <button class="btn btn-ai btn-block" type="button" data-ask="Why are sales changing and what should I do next?">✦ Ask AI: what should I do next?</button>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Category Mix</h3><p>Click a slice to filter the whole dashboard</p></div></div>
+        <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Day-of-Week Sales</h3><p>When customers actually buy</p></div></div>
+        <div class="chart-box"><canvas id="dowChart"></canvas></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Channel Analysis</h3><p>Click a bar to filter by channel</p></div></div>
+        <div class="chart-box"><canvas id="channelChart"></canvas></div>
+      </article>
+    </section>
+
+    <section class="grid grid-wide" id="simulator">
+      <article class="card panel span-2">
+        <div class="panel-head">
+          <div><h3>🎛️ What-If Simulator</h3><p>Move the sliders — projected next month updates live from the filtered forecast.</p></div>
+          <button id="simReset" class="btn btn-ghost btn-small" type="button">Reset sliders</button>
+        </div>
+        <div class="sim-sliders">
+          <label class="sim-control">
+            <span>Price change <strong id="simPriceValue">0%</strong></span>
+            <input id="simPrice" type="range" min="-20" max="30" step="1" value="0" aria-label="Price change percent" />
+            <small>−20% … +30%</small>
+          </label>
+          <label class="sim-control">
+            <span>Extra discount <strong id="simDiscountValue">0%</strong></span>
+            <input id="simDiscount" type="range" min="0" max="30" step="1" value="0" aria-label="Extra discount percent" />
+            <small>0% … 30% off</small>
+          </label>
+          <label class="sim-control">
+            <span>Marketing spend <strong id="simMarketingValue">₹0</strong></span>
+            <input id="simMarketing" type="range" min="0" max="500000" step="10000" value="0" aria-label="Marketing spend in rupees" />
+            <small>₹0 … ₹5,00,000</small>
+          </label>
+        </div>
+        <p class="fineprint sim-assumptions">Assumptions: price elasticity −1.4 (a 10% price rise cuts demand ≈14%); each 1% extra discount lifts orders ≈2.2%; marketing brings diminishing-return orders at roughly ₹800 acquisition cost; baseline gross margin 32%, adjusted for price/discount. Illustrative model on sample data.</p>
+      </article>
+      <article class="card panel sim-results" aria-live="polite">
+        <div class="panel-head"><div><h3>Projected Next Month</h3><p id="simBaselineNote">Baseline = forecast for the current filters.</p></div><span class="tag gold">Live</span></div>
+        <div class="sim-metric"><span>Sales</span><strong id="simSales">—</strong><small id="simSalesDelta">—</small></div>
+        <div class="sim-bars" aria-hidden="true">
+          <div class="sim-bar-row"><span>Baseline</span><div class="sim-track"><div id="simBarBaseline" class="sim-bar baseline"></div></div></div>
+          <div class="sim-bar-row"><span>Projected</span><div class="sim-track"><div id="simBarProjected" class="sim-bar projected"></div></div></div>
+        </div>
+        <div class="sim-metric"><span>Orders</span><strong id="simOrders">—</strong><small id="simOrdersDelta">—</small></div>
+        <div class="sim-metric"><span>Est. profit</span><strong id="simProfit">—</strong><small id="simProfitDelta">—</small></div>
+      </article>
+    </section>
+
+    <section class="card panel" id="battle">
+      <div class="panel-head">
+        <div><h3>⚔️ Category Battle</h3><p>Head-to-head on the current period, channel and region filters.</p></div>
+        <span id="battleWinner" class="tag gold">—</span>
+      </div>
+      <div class="battle-selects">
+        <label>Category A <select id="battleA" aria-label="First battle category"></select></label>
+        <span class="battle-vs" aria-hidden="true">VS</span>
+        <label>Category B <select id="battleB" aria-label="Second battle category"></select></label>
+        <button id="battleAsk" class="btn btn-ai btn-small" type="button">✦ Ask AI to explain</button>
+      </div>
+      <div id="battleRows" class="battle-rows"></div>
+    </section>
+
+    <section class="grid grid-wide" id="forecast">
+      <article class="card panel span-2">
+        <div class="panel-head"><div><h3>Region Performance</h3><p>Click a bar to filter by region</p></div></div>
+        <div class="chart-box"><canvas id="storeChart"></canvas></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Forecast & Alerts</h3><p>Trend model + anomaly detection</p></div><span class="tag gold">AI</span></div>
+        <div id="alertsList" class="alerts"></div>
+        <div class="target-box">
+          <div class="target-head"><span>Next-month target progress</span><strong id="targetPct">—</strong></div>
+          <div class="target-track"><div id="targetBar" class="target-bar"></div></div>
+          <small id="targetNote">—</small>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid grid-wide" id="customers">
+      <article class="card panel span-2">
+        <div class="panel-head"><div><h3>New vs Repeat Customers</h3><p>Monthly orders — watch loyalty grow</p></div></div>
+        <div class="chart-box"><canvas id="customerChart"></canvas></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head">
+          <div><h3>Live Order Pulse</h3><p>Simulated incoming orders</p></div>
+          <button id="liveToggle" class="btn btn-small" type="button">▶ Start live</button>
+        </div>
+        <ul id="liveFeed" class="live-feed">
+          <li class="live-empty">Press “Start live” to simulate orders arriving in real time.</li>
+        </ul>
+        <p class="fineprint">Simulation only — it does not change the historical KPIs above.</p>
+      </article>
+    </section>
+
+    <section class="grid grid-wide">
+      <article class="card panel span-2">
+        <div class="panel-head"><div><h3>Sales Heatmap</h3><p>Channel × weekday — darker means more sales</p></div></div>
+        <div id="heatmap" class="heatmap" role="table" aria-label="Channel by weekday sales heatmap"></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Loyalty Funnel</h3><p>Sample membership programme</p></div></div>
+        <div id="schemeFunnel" class="funnel"></div>
+        <p class="fineprint">Synthetic loyalty data for demonstration only.</p>
+      </article>
+    </section>
+
+    <section class="card panel" id="explorer">
+      <div class="panel-head">
+        <div><h3>Data Explorer</h3><p>Search categories, click a column to sort, click a row to drill in, export anytime.</p></div>
+        <div class="explorer-tools">
+          <input id="tableSearch" type="search" placeholder="Search category…" aria-label="Search category" />
+          <span class="tag" id="rowCount">—</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="name">Category ↕</th>
+              <th data-sort="sales">Net Sales ↕</th>
+              <th data-sort="share">Share ↕</th>
+              <th data-sort="orders">Orders ↕</th>
+              <th data-sort="pieces">Items ↕</th>
+              <th data-sort="asp">Avg Item Price ↕</th>
+            </tr>
+          </thead>
+          <tbody id="categoryTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card workflow">
+      <h3>How this was built — AI workflow, not manual reporting</h3>
+      <div class="steps">
+        <div><span>1</span><h4>Connect data</h4><p>At work: a cloud database on GCP. Here: synthetic data with the same shape.</p></div>
+        <div><span>2</span><h4>Prompt the AI tool</h4><p>Describe KPIs, charts, filters and an Ask AI assistant in plain English.</p></div>
+        <div><span>3</span><h4>Verify with SQL</h4><p>Check definitions and totals. Human judgement stays in charge.</p></div>
+        <div><span>4</span><h4>Ship & iterate</h4><p>GitHub → Vercel → live link. Every push redeploys automatically.</p></div>
+      </div>
+      <p class="fineprint">
+        Traditional route: write SQL for every cut, export to Excel, build charts by hand, repeat monthly.
+        AI-assisted route: define the metrics once, prompt for the dashboard, then iterate in minutes.
+        The Ask AI panel works instantly with built-in analytics, and can optionally connect to a
+        free-tier LLM through a secure Vercel serverless function — the API token never touches the browser or GitHub.
+      </p>
+    </section>
+  </main>
+
+  <footer>Built as a public portfolio project with synthetic data · No company data is used in this demo</footer>
+
+  <button id="askAiFab" class="ask-fab" type="button" aria-label="Open Ask AI">✦ Ask AI</button>
+
+  <div id="askAiOverlay" class="ask-overlay" hidden></div>
+  <aside id="askAiPanel" class="ask-panel" aria-label="Ask AI assistant" aria-hidden="true">
+    <div class="ask-head">
+      <div>
+        <h3>✦ Ask AI</h3>
+        <p id="askAiMode">Built-in analytics · answers from this dashboard's data</p>
+      </div>
+      <button id="closeAskAi" class="icon-btn" type="button" aria-label="Close Ask AI">✕</button>
+    </div>
+    <div class="ask-chips" id="askChips">
+      <button type="button">Summarise performance</button>
+      <button type="button">Which category is best?</button>
+      <button type="button">Forecast next month</button>
+      <button type="button">Why are sales growing?</button>
+      <button type="button">Best region and channel?</button>
+      <button type="button">Give me 3 recommendations</button>
+    </div>
+    <div id="askMessages" class="ask-messages" aria-live="polite"></div>
+    <form id="askForm" class="ask-form">
+      <button id="voiceBtn" class="icon-btn voice-btn" type="button" aria-label="Ask by voice" title="Ask by voice">🎙️</button>
+      <input id="askInput" type="text" placeholder="Ask anything about this data…" autocomplete="off" maxlength="300" />
+      <button class="btn btn-ai" type="submit">Send</button>
+    </form>
+    <p class="ask-note">Answers use the currently filtered sample data. Add a free LLM token in Vercel to upgrade to live AI — see README.</p>
+  </aside>
+
+  <div id="drillOverlay" class="ask-overlay" hidden></div>
+  <aside id="drillDrawer" class="drill-drawer" aria-label="Drill-down details" aria-hidden="true">
+    <div class="ask-head">
+      <div>
+        <h3 id="drillTitle">Drill-down</h3>
+        <p id="drillSubtitle">—</p>
+      </div>
+      <button id="closeDrill" class="icon-btn" type="button" aria-label="Close drill-down">✕</button>
+    </div>
+    <div id="drillSpark" class="drill-spark" role="img" aria-label="Monthly trend sparkline"></div>
+    <div id="drillStats" class="drill-stats"></div>
+    <div class="alert info drill-rec"><b>✦ Recommendation</b><span id="drillRecommendation">—</span></div>
+    <button id="drillAsk" class="btn btn-ai btn-block" type="button">✦ Ask AI about this</button>
+  </aside>
+
+  <div id="commandOverlay" class="command-overlay" hidden>
+    <div class="command-box" role="dialog" aria-modal="true" aria-label="Command palette">
+      <input id="commandInput" type="text" placeholder="Type a command — filter, jump, ask, export…" autocomplete="off" aria-label="Search commands" />
+      <div id="commandList" class="command-list" role="listbox" aria-label="Commands"></div>
+      <p class="command-hint">↑↓ navigate · Enter run · Esc close</p>
+    </div>
+  </div>
+
+  <div id="storyBar" class="story-bar" hidden>
+    <div class="story-progress"><div id="storyProgress"></div></div>
+    <p id="storyCaption" aria-live="polite">—</p>
+    <div class="story-controls">
+      <button id="storyPrev" class="btn btn-ghost btn-small" type="button" aria-label="Previous story step">← Prev</button>
+      <button id="storyPause" class="btn btn-small" type="button" aria-label="Pause or resume story">⏸ Pause</button>
+      <button id="storyNext" class="btn btn-ghost btn-small" type="button" aria-label="Next story step">Next →</button>
+      <button id="storyExit" class="btn btn-ghost btn-small" type="button" aria-label="Exit story mode">✕ Exit</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
