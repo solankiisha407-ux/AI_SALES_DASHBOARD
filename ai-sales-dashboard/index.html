@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurelia — AI Sales Analytics Dashboard</title>
+  <meta name="description" content="An interactive sales analytics dashboard built with AI-assisted development, using synthetic sample data." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div>
+        <p class="eyebrow">AI-BUILT ANALYTICS · SAMPLE DATA</p>
+        <h1>Aurelia Sales Analytics</h1>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="live-pill"><span class="dot"></span> Interactive demo</span>
+      <button id="downloadCsv" class="btn btn-ghost" type="button">Export CSV</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="hero card">
+      <div>
+        <h2>From database to dashboard —<br />with prompts, not weeks of manual reporting.</h2>
+        <p>
+          This public demo recreates the kind of sales dashboard I build at work with
+          AI coding tools connected to a cloud database. All numbers here are
+          <strong>synthetic sample data</strong>, generated in the browser, so the project is
+          safe to share on GitHub, Vercel, and LinkedIn.
+        </p>
+      </div>
+      <div class="hero-stats">
+        <div><span id="heroGrowth">—</span><small>growth in selected period</small></div>
+        <div><span id="heroOrders">—</span><small>orders analysed</small></div>
+        <div><span>4</span><small>filters · 6 live views</small></div>
+      </div>
+    </section>
+
+    <section class="filters card" aria-label="Dashboard filters">
+      <label>
+        Period
+        <select id="periodFilter">
+          <option value="6">Last 6 months</option>
+          <option value="12" selected>Last 12 months</option>
+          <option value="18">All 18 months</option>
+        </select>
+      </label>
+      <label>
+        Category
+        <select id="categoryFilter"><option value="All">All categories</option></select>
+      </label>
+      <label>
+        Channel
+        <select id="channelFilter"><option value="All">All channels</option></select>
+      </label>
+      <label>
+        Store / City
+        <select id="storeFilter"><option value="All">All stores</option></select>
+      </label>
+      <button id="resetFilters" class="btn" type="button">Reset</button>
+    </section>
+
+    <section class="kpis" aria-label="Key metrics">
+      <article class="kpi card"><p>Net Sales</p><h3 id="kpiSales">—</h3><small id="kpiSalesSub">—</small></article>
+      <article class="kpi card"><p>Orders</p><h3 id="kpiOrders">—</h3><small id="kpiOrdersSub">—</small></article>
+      <article class="kpi card"><p>Pieces Sold</p><h3 id="kpiPieces">—</h3><small id="kpiPiecesSub">—</small></article>
+      <article class="kpi card"><p>Avg Invoice Value</p><h3 id="kpiAiv">—</h3><small>Net sales ÷ orders</small></article>
+      <article class="kpi card"><p>Repeat Customers</p><h3 id="kpiRepeat">—</h3><small id="kpiRepeatSub">—</small></article>
+      <article class="kpi card accent"><p>Best Category</p><h3 id="kpiCategory">—</h3><small id="kpiCategorySub">—</small></article>
+    </section>
+
+    <section class="grid grid-wide">
+      <article class="card panel span-2">
+        <div class="panel-head">
+          <div><h3>Sales Trend</h3><p>Net sales bars with orders line. Change the filters — everything recalculates.</p></div>
+          <span class="tag">Monthly</span>
+        </div>
+        <div class="chart-box tall"><canvas id="trendChart"></canvas></div>
+      </article>
+
+      <article class="card panel insights">
+        <div class="panel-head"><div><h3>Smart Insights</h3><p>Auto-generated from the filtered data.</p></div><span class="tag gold">AI-style</span></div>
+        <ul id="insightsList"></ul>
+        <div class="prompt-box">
+          <p class="prompt-label">The prompt behind this view</p>
+          <code>“Connect to the sales database and build an interactive dashboard: KPIs, monthly trend, category mix, day-of-week sales, channel analysis and repeat-customer rate. Make it filterable and boardroom-ready.”</code>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Category Mix</h3><p>Share of net sales</p></div></div>
+        <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Day-of-Week Sales</h3><p>When customers actually buy</p></div></div>
+        <div class="chart-box"><canvas id="dowChart"></canvas></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Channel Analysis</h3><p>Store vs online vs assisted</p></div></div>
+        <div class="chart-box"><canvas id="channelChart"></canvas></div>
+      </article>
+    </section>
+
+    <section class="grid grid-wide">
+      <article class="card panel span-2">
+        <div class="panel-head"><div><h3>Store Performance</h3><p>Net sales by store / city</p></div></div>
+        <div class="chart-box"><canvas id="storeChart"></canvas></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><h3>Gold Scheme Funnel</h3><p>Sample enrolments, like a savings scheme</p></div></div>
+        <div id="schemeFunnel" class="funnel"></div>
+        <p class="fineprint">Synthetic scheme data for demonstration only.</p>
+      </article>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <div><h3>Category Detail</h3><p>The table behind the charts — exportable, just like a BI report.</p></div>
+        <span class="tag" id="rowCount">—</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Net Sales</th><th>Share</th><th>Orders</th><th>Pieces</th><th>Avg Selling Price</th></tr></thead>
+          <tbody id="categoryTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card workflow">
+      <h3>How this was built</h3>
+      <div class="steps">
+        <div><span>1</span><h4>Connect data</h4><p>At work: cloud database on GCP. Here: a synthetic dataset with the same shape.</p></div>
+        <div><span>2</span><h4>Prompt the AI tool</h4><p>Describe KPIs, charts and filters in plain English to an AI coding assistant.</p></div>
+        <div><span>3</span><h4>Review & refine</h4><p>Check the numbers, fix definitions, polish the design. Human judgement stays in charge.</p></div>
+        <div><span>4</span><h4>Ship it</h4><p>Push to GitHub, deploy on Vercel, share the live link.</p></div>
+      </div>
+      <p class="fineprint">
+        Traditional route: write SQL for every cut, export to Excel, build charts by hand, repeat every month.
+        AI-assisted route: define the metrics once, prompt for the dashboard, then iterate in minutes.
+        SQL knowledge still matters — it is how you verify the AI got it right.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    Built as a public portfolio project with synthetic data · No company data is used in this demo
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
